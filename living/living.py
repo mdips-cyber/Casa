@@ -236,7 +236,8 @@ for i,(y,dx,dy) in enumerate(SP):
     lo=bpy.data.objects.new('Spot',l); link(lo); lo.location=b+d*.004; lo.rotation_euler=(-d).to_track_quat('Z','Y').to_euler()
 
 # ---------------- comedor ----------------
-X0,X1,Y0,Y1=.62,1.38,1.52,2.90
+DX,DY=(.18,-.24) if NUEVO else (0,0)   # mesa centrada con el 2do modulo largo y a 80 cm de la pared
+X0,X1,Y0,Y1=.62+DX,1.38+DX,1.52+DY,2.90+DY
 def rrect(x0,x1,y0,y1,r,n=12): return [(cx+r*math.cos(a0+math.pi/2*k/n),cy+r*math.sin(a0+math.pi/2*k/n)) for cx,cy,a0 in((x1-r,y1-r,0),(x0+r,y1-r,math.pi/2),(x0+r,y0+r,math.pi),(x1-r,y0+r,1.5*math.pi)) for k in range(n+1)]
 def slab(name,pts,z0,z1,mat,r):
     n=len(pts); return bevel(obj(name,[(x,y,z0) for x,y in pts]+[(x,y,z1) for x,y in pts],[tuple(range(n))[::-1],tuple(range(n,2*n))]+[(k,(k+1)%n,n+(k+1)%n,n+k) for k in range(n)],mat),r)
@@ -244,7 +245,7 @@ slab('Mesa tapa',rrect(X0,X1,Y0,Y1,.055),.730,.750,table,.004)
 box('Mesa bastidor',(X0+.11,Y0+.13,.67),(X1-.11,Y1-.13,.729),beech,.004)
 for x,y,sx,sy in((X0+.13,Y0+.13,-1,-1),(X1-.13,Y0+.13,1,-1),(X0+.13,Y1-.13,-1,1),(X1-.13,Y1-.13,1,1)): tube('Mesa pata',(x+sx*.055,y+sy*.055,0),(x,y,.728),.017,.030,beech)
 def silla(x,y,rz,i):
-    M4=T(x,y,0,rz)          # +y local = frente
+    M4=T(x+DX,y+DY,0,rz)          # +y local = frente
     for s in(-1,1):
         sweep('Silla pata tras',[((s*.200,-.265,0),.022,.024),((s*.197,-.225,.22),.024,.032),((s*.192,-.205,.42),.026,.044),((s*.182,-.222,.58),.024,.034),((s*.172,-.256,.72),.020,.022)],beech,.005,M4)
         sweep('Silla pata del',[((s*.205,.215,0),.022,.022),((s*.195,.185,.41),.034,.034)],beech,.006,M4)
