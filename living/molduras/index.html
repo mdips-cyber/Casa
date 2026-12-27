@@ -32,11 +32,11 @@ label.k{display:flex;gap:10px;align-items:center;min-height:44px}.k input{width:
 <script>{
 const $=i=>document.getElementById(i),A=704,H=257;
 const base={n:6,m:15,sep:15,inf:20,sup:23,dos:false,corte:90,doble:false,dentro:7,sofa:true,sw:220,sd:86,w:[59,116,115,110,109,90]};
-const IDEA={n:5,m:12,sep:12,inf:20,sup:23,w:[56,232,56,232,56],sw:220,sd:86,dos:true,corte:93};
+const IDEA={n:5,m:12,sep:12,inf:20,sup:23,w:[56,232,56,232,56],sw:220,sd:86,dos:true,corte:104};
 const PRE={'Angosto y largo, doble':IDEA,'Angosto y largo, simple':{...IDEA,dos:false},'Actual':{sw:204,sd:114},'Paños iguales':{n:6,w:[1,1,1,1,1,1]},'Ancho y angosto':{n:7,w:[1,2.4,1,2.4,1,2.4,1],sep:12},'Dos alturas':{n:6,w:[1,1,1,1,1,1],dos:true,sep:12,inf:18,sup:20},'Doble marco':{n:5,w:[1,1,1,1,1],doble:true}};
 const CTL=[['n','Paños',1,10,1,''],['sep','Separación entre paños',4,40,1,' cm'],['m','Margen en los extremos',4,60,1,' cm'],['inf','Desde el piso',10,100,1,' cm'],['sup','Desde el techo',12,80,1,' cm'],['corte','Altura del corte',60,140,1,' cm','dos'],['dentro','Separación del marco interior',4,15,1,' cm','doble'],['sd','Sofá: distancia a la ventana',0,250,1,' cm','sofa'],['sw','Sofá: largo',150,300,1,' cm','sofa']];
 let d={...structuredClone(base),...structuredClone(IDEA)},hist=[],sel='Angosto y largo, doble';
-try{const l=k=>JSON.parse(localStorage.getItem(k)||'null'),g=l('molduras6'),v=l('molduras5')||l('molduras4')||l('molduras3')||l('molduras2')||l('molduras');if(v?.w?.length){PRE['Lo que tenías']=v;}if(g?.w?.length){d={...d,...g};sel=''}}catch{}
+try{const l=k=>JSON.parse(localStorage.getItem(k)||'null'),g=l('molduras7'),v=l('molduras6')||l('molduras5')||l('molduras4')||l('molduras3')||l('molduras2')||l('molduras');if(v?.w?.length){PRE['Lo que tenías']=v;}if(g?.w?.length){d={...d,...g};sel=''}}catch{}
 const num=v=>(Math.round(v*10)/10).toString().replace('.',',');
 const guarda=()=>{hist.push(JSON.stringify([d,sel]));if(hist.length>60)hist.shift()};
 const anchos=()=>{const u=A-2*d.m-(d.n-1)*d.sep,t=d.w.reduce((a,b)=>a+b,0);return d.w.map(x=>u*x/t)};
@@ -61,7 +61,7 @@ function dibuja(){
   for(const k of['dos','doble','sofa'])$('r-'+k).checked=d[k];
   for(const b of $('pre').children)b.setAttribute('aria-pressed',b.textContent===sel);
   const ml=rects().reduce((s,[,,w,a])=>s+2*(w+a),0)/100;$('total').innerHTML=`<b>${num(ml)} m</b> de varilla, ${num(ml*1.1)} m con 10 % de desperdicio`;
-  $('deshacer').disabled=!hist.length;try{localStorage.setItem('molduras6',JSON.stringify(d))}catch{}
+  $('deshacer').disabled=!hist.length;try{localStorage.setItem('molduras7',JSON.stringify(d))}catch{}
 }
 function correr(i,dx,W0){const W=[...W0],q=Math.max(12-W[i],Math.min(W[i+1]-12,dx));W[i]+=q;W[i+1]-=q;d.w=W;sel='';dibuja()}
 let g=null;$('s').addEventListener('pointerdown',e=>{const a=e.target.closest('.asa');if(!a)return;e.preventDefault();guarda();g={i:+a.dataset.i,x:e.clientX,W:anchos(),k:(A+52)/$('s').clientWidth};$('s').setPointerCapture(e.pointerId)});

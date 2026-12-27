@@ -13,7 +13,7 @@ sc=bpy.context.scene; link=sc.collection.objects.link
 NUEVO=os.environ.get('DISENO','nuevo')=='nuevo'     # DISENO=actual reproduce la foto
 # diseño nuevo de molduras (m, desde la ventana): ver molduras/index.html
 CHAISE=os.environ.get('CHAISE','comedor'); CH_SALE=1.60   # lado de la chaise (comedor/ventana) y cuanto sale de la pared
-MOLD=dict(margen=.12,sep=.12,anchos=[.56,2.32,.56,2.32,.56],piso=.20,techo=.23,corte=.93)
+MOLD=dict(margen=.12,sep=.12,anchos=[.56,2.32,.56,2.32,.56],piso=.20,techo=.23,corte=1.04)
 # ---------------- materiales ----------------
 def img(n,data=False):
     i=bpy.data.images.load(os.path.join(TEX,n),check_existing=True)
