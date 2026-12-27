@@ -28,28 +28,29 @@ label.k{display:flex;gap:10px;align-items:center;min-height:44px}.k input{width:
 <div id="ctl"></div>
 <p id="total"></p>
 <div class="fila"><button id="deshacer">Deshacer</button><button id="iguales">Igualar anchos</button><button class="pri" id="copiar">Copiar diseño</button></div>
-<p>Cuando te guste, copiá el diseño y pegalo en el chat para pasarlo al render. La altura de 2,50 m, los paños actuales y la posición del sofá están estimados por la foto.</p></main>
+<p>Cuando te guste, copiá el diseño y pegalo en el chat para pasarlo al render. La altura de 2,50 m, los paños actuales y el largo del sofá son estimados.</p></main>
 <script>{
-const $=i=>document.getElementById(i),A=704,H=250,SOFA=[114,318];
-const base={n:6,m:15,sep:15,inf:20,sup:23,dos:false,corte:90,doble:false,dentro:7,sofa:true,w:[59,116,115,110,109,90]};
-const PRE={'Actual':{},'Paños iguales':{n:6,w:[1,1,1,1,1,1]},'Centrado en el sofá':{n:5,w:[81,210,107,108,108]},'Ancho y angosto':{n:7,w:[1,2.4,1,2.4,1,2.4,1],sep:12},'Dos alturas':{n:6,w:[1,1,1,1,1,1],dos:true,sep:12,inf:18,sup:20},'Doble marco':{n:5,w:[1,1,1,1,1],doble:true}};
-const CTL=[['n','Paños',1,10,1,''],['sep','Separación entre paños',4,40,1,' cm'],['m','Margen en los extremos',4,60,1,' cm'],['inf','Desde el piso',10,100,1,' cm'],['sup','Desde el techo',12,80,1,' cm'],['corte','Altura del corte',60,140,1,' cm','dos'],['dentro','Separación del marco interior',4,15,1,' cm','doble']];
-let d=structuredClone(base),hist=[],sel='Actual';
-try{const g=JSON.parse(localStorage.getItem('molduras')||'null');if(g?.w?.length){d={...d,...g};sel=''}}catch{}
+const $=i=>document.getElementById(i),A=704,H=250;
+const base={n:6,m:15,sep:15,inf:20,sup:23,dos:false,corte:90,doble:false,dentro:7,sofa:true,sw:220,sd:88,w:[59,116,115,110,109,90]};
+const IDEA={n:5,m:12,sep:12,inf:20,sup:23,w:[64,220,64,220,64],sw:220,sd:88};
+const PRE={'Angosto y largo':IDEA,'Actual':{sw:204,sd:114},'Paños iguales':{n:6,w:[1,1,1,1,1,1]},'Ancho y angosto':{n:7,w:[1,2.4,1,2.4,1,2.4,1],sep:12},'Dos alturas':{n:6,w:[1,1,1,1,1,1],dos:true,sep:12,inf:18,sup:20},'Doble marco':{n:5,w:[1,1,1,1,1],doble:true}};
+const CTL=[['n','Paños',1,10,1,''],['sep','Separación entre paños',4,40,1,' cm'],['m','Margen en los extremos',4,60,1,' cm'],['inf','Desde el piso',10,100,1,' cm'],['sup','Desde el techo',12,80,1,' cm'],['corte','Altura del corte',60,140,1,' cm','dos'],['dentro','Separación del marco interior',4,15,1,' cm','doble'],['sd','Sofá: distancia a la ventana',0,250,1,' cm','sofa'],['sw','Sofá: largo',150,300,1,' cm','sofa']];
+let d={...structuredClone(base),...structuredClone(IDEA)},hist=[],sel='Angosto y largo';
+try{const l=k=>JSON.parse(localStorage.getItem(k)||'null'),g=l('molduras2'),v=l('molduras');if(v?.w?.length)PRE['Lo que tenías']=v;if(g?.w?.length){d={...d,...g};sel=''}}catch{}
 const num=v=>(Math.round(v*10)/10).toString().replace('.',',');
 const guarda=()=>{hist.push(JSON.stringify([d,sel]));if(hist.length>60)hist.shift()};
 const anchos=()=>{const u=A-2*d.m-(d.n-1)*d.sep,t=d.w.reduce((a,b)=>a+b,0);return d.w.map(x=>u*x/t)};
 const alturas=()=>d.dos?[[d.inf,d.corte-d.sep/2],[d.corte+d.sep/2,H-d.sup]]:[[d.inf,H-d.sup]];
 function rects(){let x=d.m,r=[];for(const w of anchos()){for(const[a,b]of alturas()){r.push([x,a,w,b-a]);if(d.doble&&w>2*d.dentro+8&&b-a>2*d.dentro+8)r.push([x+d.dentro,a+d.dentro,w-2*d.dentro,b-a-2*d.dentro])}x+=w+d.sep}return r}
 $('pre').innerHTML=Object.keys(PRE).map(k=>`<button>${k}</button>`).join('');
-[...$('pre').children].forEach(b=>b.onclick=()=>{guarda();sel=b.textContent;d={...structuredClone(base),sofa:d.sofa,...structuredClone(PRE[sel])};dibuja()});
-$('ctl').innerHTML=CTL.map(([k,t,a,b,s])=>`<label id="l-${k}">${t}<output id="o-${k}"></output><input type="range" id="r-${k}" min="${a}" max="${b}" step="${s}"></label>`).join('')+[['dos','Dividir en dos alturas'],['doble','Marco doble'],['sofa','Mostrar el sofá']].map(([k,t])=>`<label class="k"><input type="checkbox" id="r-${k}">${t}</label>`).join('');
-for(const[k]of CTL){const i=$('r-'+k);let abierto=false;i.oninput=()=>{if(!abierto){guarda();abierto=true}sel='';d[k]=+i.value;if(k==='n')d.w=Array(d.n).fill(1);dibuja()};i.onchange=()=>abierto=false}
+[...$('pre').children].forEach(b=>b.onclick=()=>{guarda();sel=b.textContent;d={...structuredClone(base),sofa:d.sofa,sw:d.sw,sd:d.sd,...structuredClone(PRE[sel])};dibuja()});
+$('ctl').innerHTML=CTL.map(([k,t,a,b,s])=>`<label id="l-${k}">${t}<output id="o-${k}"></output><input type="range" id="r-${k}" min="${a}" max="${b}" step="${s}"></label>`).join('')+[['dos','Dividir en dos alturas'],['doble','Marco doble'],['sofa','Mostrar sofá y planta']].map(([k,t])=>`<label class="k"><input type="checkbox" id="r-${k}">${t}</label>`).join('');
+for(const[k]of CTL){const i=$('r-'+k);let abierto=false;i.oninput=()=>{if(!abierto){guarda();abierto=true}if(k[0]!=='s'||k==='sep'||k==='sup')sel='';d[k]=+i.value;if(k==='n')d.w=Array(d.n).fill(1);dibuja()};i.onchange=()=>abierto=false}
 for(const k of['dos','doble','sofa'])$('r-'+k).onchange=e=>{guarda();if(k!=='sofa')sel='';d[k]=e.target.checked;dibuja()};
 function dibuja(){
   const Y=z=>34+H-z,W=anchos();let h=`<rect x="0" y="34" width="${A}" height="${H}" fill="var(--wall)"/><rect x="0" y="34" width="${A}" height="10" fill="var(--mold)"/><rect x="0" y="${Y(7.5)}" width="${A}" height="7.5" fill="var(--mold)"/><rect x="0" y="${Y(0)}" width="${A}" height="8" fill="var(--piso)"/>`;
   h+=rects().map(([x,z,w,a])=>`<rect x="${x+1.3}" y="${Y(z+a)+1.3}" width="${Math.max(0,w-2.6)}" height="${Math.max(0,a-2.6)}" fill="none" stroke="var(--mold)" stroke-width="2.6"/><rect x="${x+2.6}" y="${Y(z+a)+2.6}" width="${Math.max(0,w-5.2)}" height="${Math.max(0,a-5.2)}" fill="none" stroke="#0003" stroke-width=".7"/>`).join('');
-  if(d.sofa){const[a,b]=SOFA;h+=`<g fill="var(--sofa)" pointer-events="none"><rect x="${a+8}" y="${Y(71)}" width="${b-a-16}" height="64" rx="5"/><rect x="${a+21}" y="${Y(90)}" width="80" height="50" rx="9"/><rect x="${b-101}" y="${Y(90)}" width="80" height="50" rx="9"/><rect x="${a}" y="${Y(61)}" width="21" height="54" rx="4"/><rect x="${b-21}" y="${Y(61)}" width="21" height="54" rx="4"/></g><text class="s" x="${(a+b)/2}" y="${Y(30)}">Sofá</text>`}
+  if(d.sofa){const a=d.sd,b=a+d.sw,q=(d.sw-46)/2;h+=(a>=50?`<g pointer-events="none" fill="#4d7a45"><path d="M${a/2-1} ${Y(38)}h2V${Y(120)}h-2z" fill="#6b4a30"/>${[[-13,95,-35],[13,102,35],[-12,118,-25],[12,126,28],[-7,142,-12],[8,150,14]].map(([x,z,r])=>`<ellipse cx="${a/2+x}" cy="${Y(z)}" rx="8" ry="15" transform="rotate(${r} ${a/2+x} ${Y(z)})"/>`).join('')}<path d="M${a/2-17} ${Y(38)}h34l-4 38h-26z" fill="#b9643c"/></g>`:'')+`<g fill="var(--sofa)" pointer-events="none"><rect x="${a+8}" y="${Y(71)}" width="${b-a-16}" height="64" rx="5"/><rect x="${a+22}" y="${Y(90)}" width="${q}" height="50" rx="9"/><rect x="${a+24+q}" y="${Y(90)}" width="${q}" height="50" rx="9"/><rect x="${a}" y="${Y(61)}" width="21" height="54" rx="4"/><rect x="${b-21}" y="${Y(61)}" width="21" height="54" rx="4"/></g><text class="s" x="${(a+b)/2}" y="${Y(30)}">Sofá ${d.sw} cm</text>`}
   h+=`<text x="0" y="14" style="text-anchor:start">Ventana</text><text x="${A}" y="14" style="text-anchor:end">Comedor</text>`;
   let x=d.m;W.forEach((w,i)=>{h+=`<path d="M${x} ${Y(-16)}v8M${x+w} ${Y(-16)}v8M${x} ${Y(-12)}h${w}" stroke="var(--cota)" fill="none"/><text class="c" x="${x+w/2}" y="${Y(-28)}">${num(w)}</text>`;
     if(i<W.length-1)h+=`<g class="asa" data-i="${i}" tabindex="0" role="slider" aria-label="División ${i+1}" aria-valuenow="${Math.round(x+w)}"><rect x="${x+w+d.sep/2-9}" y="${Y(H-12)}" width="18" height="${H-20}" fill="transparent"/><circle cx="${x+w+d.sep/2}" cy="${Y(150)}" r="6" fill="var(--cota)"/><path d="M${x+w+d.sep/2-2.5} ${Y(150)-2.5}l-2 2.5 2 2.5m5-5l2 2.5-2 2.5" stroke="#fff" fill="none" transform="translate(0 0)"/></g>`;x+=w+d.sep});
@@ -60,7 +61,7 @@ function dibuja(){
   for(const k of['dos','doble','sofa'])$('r-'+k).checked=d[k];
   for(const b of $('pre').children)b.setAttribute('aria-pressed',b.textContent===sel);
   const ml=rects().reduce((s,[,,w,a])=>s+2*(w+a),0)/100;$('total').innerHTML=`<b>${num(ml)} m</b> de varilla, ${num(ml*1.1)} m con 10 % de desperdicio`;
-  $('deshacer').disabled=!hist.length;try{localStorage.setItem('molduras',JSON.stringify(d))}catch{}
+  $('deshacer').disabled=!hist.length;try{localStorage.setItem('molduras2',JSON.stringify(d))}catch{}
 }
 function correr(i,dx,W0){const W=[...W0],q=Math.max(12-W[i],Math.min(W[i+1]-12,dx));W[i]+=q;W[i+1]-=q;d.w=W;sel='';dibuja()}
 let g=null;$('s').addEventListener('pointerdown',e=>{const a=e.target.closest('.asa');if(!a)return;e.preventDefault();guarda();g={i:+a.dataset.i,x:e.clientX,W:anchos(),k:(A+52)/$('s').clientWidth};$('s').setPointerCapture(e.pointerId)});
@@ -68,7 +69,7 @@ $('s').addEventListener('pointermove',e=>{if(g)correr(g.i,Math.round((e.clientX-
 $('s').addEventListener('keydown',e=>{const a=e.target.closest('.asa'),k={ArrowLeft:-1,ArrowRight:1}[e.key];if(a&&k){e.preventDefault();guarda();correr(+a.dataset.i,k,anchos())}});
 $('deshacer').onclick=()=>{if(hist.length){[d,sel]=JSON.parse(hist.pop());dibuja()}};
 $('iguales').onclick=()=>{guarda();d.w=Array(d.n).fill(1);sel='';dibuja()};
-$('copiar').onclick=async()=>{const t=`Diseño de molduras (cm, desde la ventana): anchos ${anchos().map(num).join(' / ')}; separación ${d.sep}; margen ${d.m}; desde el piso ${d.inf}; desde el techo ${d.sup}${d.dos?`; corte a ${d.corte}`:''}${d.doble?`; marco doble a ${d.dentro}`:''}`;let ok=true;try{await navigator.clipboard.writeText(t)}catch{ok=false}
+$('copiar').onclick=async()=>{const t=`Diseño de molduras (cm, desde la ventana): anchos ${anchos().map(num).join(' / ')}; separación ${d.sep}; margen ${d.m}; desde el piso ${d.inf}; desde el techo ${d.sup}${d.dos?`; corte a ${d.corte}`:''}${d.doble?`; marco doble a ${d.dentro}`:''}; sofá de ${d.sw} a ${d.sd} de la ventana`;let ok=true;try{await navigator.clipboard.writeText(t)}catch{ok=false}
  $('copiar').textContent=ok?'Copiado':'Copialo del texto de abajo';if(!ok){let p=$('txt');if(!p){p=document.createElement('p');p.id='txt';p.style.userSelect='all';$('copiar').parentNode.after(p)}p.textContent=t}setTimeout(()=>$('copiar').textContent='Copiar diseño',2500)};
 dibuja();
 }</script></body></html>
