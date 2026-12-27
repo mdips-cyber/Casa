@@ -6,6 +6,7 @@ HERE=os.path.dirname(os.path.abspath(__file__)); TEX=os.path.join(HERE,'tex')
 A,LARGO,ALTO=3.14,7.04,2.50          # ALTO es estimado por la foto
 Y_PUERTA=LARGO-3.04                  # la pared del TV mide 3.04
 random.seed(3)
+view=sys.argv[1] if len(sys.argv)>1 else 'foto'; WEB=view=='web'   # web: malla liviana para el visor
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene; link=sc.collection.objects.link
 
@@ -97,6 +98,7 @@ def obj(name,v,f,mat,smooth=False,uv=None,M4=None):
 def recalc(o):
     import bmesh; b=bmesh.new(); b.from_mesh(o.data); bmesh.ops.recalc_face_normals(b,faces=b.faces); b.to_mesh(o.data); b.free(); return o
 def bevel(o,r,seg=3):
+    if WEB: seg=min(seg,1 if r<.006 else 3)
     m=o.modifiers.new('b','BEVEL'); m.width=r; m.segments=seg; m.limit_method='ANGLE'; m.angle_limit=.6
     o.data.shade_smooth(); w=o.modifiers.new('w','WEIGHTED_NORMAL'); w.keep_sharp=True; return o
 BF=[(0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]
@@ -121,6 +123,7 @@ def tube(name,p0,p1,r0,r1,mat,n=28,M4=None,b=.002):
     return bevel(obj(name,v,f,mat,M4=M4),b,2)
 def pad(name,w,h,t,mat,n=4,k=6,m=2,fn=None,M4=None,wr=0,seed=0,NR=26,NS=112):
     """almohadon: contorno superelipse w x h, espesor t, borde redondeado"""
+    if WEB: NR,NS=11,56
     v=[];f=[]; so=Vector((seed*7.3,seed*3.1,0))
     for side in(1,-1):
         for i in range(NR+1):
@@ -140,7 +143,7 @@ def pad(name,w,h,t,mat,n=4,k=6,m=2,fn=None,M4=None,wr=0,seed=0,NR=26,NS=112):
     w_=ob.modifiers.new('weld','WELD'); w_.merge_threshold=.0004; return ob
 def soft(name,lo,hi,mat,r,wr=.002,M4=None):
     """bloque tapizado: caja con canto redondo e irregularidad leve"""
-    o=box(name,lo,hi,mat,r,5,M4); s=o.modifiers.new('s','SUBSURF'); s.subdivision_type='SIMPLE'; s.levels=s.render_levels=3
+    o=box(name,lo,hi,mat,r,5,M4); s=o.modifiers.new('s','SUBSURF'); s.subdivision_type='SIMPLE'; s.levels=s.render_levels=0 if WEB else 3
     o.modifiers.remove(o.modifiers['w'])
     t=bpy.data.textures.new('w','CLOUDS'); t.noise_scale=.16; d=o.modifiers.new('d','DISPLACE'); d.texture=t; d.strength=wr*4; d.texture_coords='LOCAL'; return o
 def T(x,y,z=0,rz=0): return Matrix.Translation((x,y,z))@Matrix.Rotation(rz,4,'Z')
@@ -190,7 +193,8 @@ balc=paint('Balcon','a59d94'); box('Losa',(-.6,LARGO+.4,-.12),(A+.6,LARGO+1.5,-.
 for z in(.12,1.0): box('Baranda',(-.6,LARGO+1.42,z),(A+.6,LARGO+1.45,z+.03),iron,.003)
 for i in range(38): box('Barrote',(-.55+i*.115,LARGO+1.428,.12),(-.538+i*.115,LARGO+1.44,1.0),iron)
 def cortina(x0,x1,y,mat,pitch,amp,seed,nz=70):
-    nx=int((x1-x0)/.004); H=VH-.015; v=[];f=[]
+    if WEB: nz=24
+    nx=int((x1-x0)/(.008 if WEB else .004)); H=VH-.015; v=[];f=[]
     for j in range(nz+1):
         t=j/nz; z=.012+(H-.012)*t
         for i in range(nx+1):
@@ -317,12 +321,13 @@ CAMS={'foto':(cam('foto',(1.52,.05,1.70),(1.52,7,1.70),718,(0,-27/1200)),(3,4)),
  'estar':(cam('estar',(.35,2.95,1.45),(2.0,6.0,.72),900,ref=1600),(3,2)),
  'desde_ventana':(cam('desde_ventana',(2.55,6.80,1.50),(1.05,1.6,.95),850,ref=1600),(3,2)),
  'comedor':(cam('comedor',(2.85,.35,1.45),(.75,3.1,.80),950,ref=1600),(3,2))}
-view=sys.argv[1] if len(sys.argv)>1 else 'foto'; W=int(sys.argv[2]) if len(sys.argv)>2 else 600; N=int(sys.argv[3]) if len(sys.argv)>3 else 48
+W=int(sys.argv[2]) if len(sys.argv)>2 else 600; N=int(sys.argv[3]) if len(sys.argv)>3 else 48
 r=sc.render; r.engine='CYCLES'; cy=sc.cycles; cy.device='CPU'; cy.samples=N; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.015
 cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; cy.max_bounces=10; cy.diffuse_bounces=6; cy.transparent_max_bounces=16; cy.sample_clamp_indirect=6; cy.caustics_reflective=False; cy.caustics_refractive=False
 sc.view_settings.view_transform='AgX'; sc.view_settings.look=os.environ.get('LOOK','AgX - High Contrast'); sc.view_settings.exposure=float(os.environ.get('EXP',.95))
 def setcam(k): o,(a,b)=CAMS[k]; sc.camera=o; r.resolution_x=W; r.resolution_y=W*b//a; r.resolution_percentage=100
-if view=='blend':
+if WEB: pass
+elif view=='blend':
     setcam('foto'); r.resolution_x,r.resolution_y=1500,2000; bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=HERE+'/living.blend',compress=True)
 else:
     setcam(view); r.filepath=os.environ.get('OUT',f'{HERE}/renders/{view}.png'); r.image_settings.file_format='PNG'; bpy.ops.render.render(write_still=True)

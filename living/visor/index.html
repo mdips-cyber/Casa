@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Living en 3D</title>
+<meta name="claude:search" content="Visor 3D interactivo de un living comedor de 7,04 por 3,14 metros. Se recorre arrastrando para mirar y con la rueda o el teclado para avanzar, con vistas guardadas, una maqueta vista desde afuera y selectores para probar colores de paredes, sofá, sillón y sillas. Recorrido virtual, plano 3D, diseño de interiores.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light;--pared:#f1ece3;--tinta:#2d211a;--madera:#7d4425}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#cfc6b8;color:var(--tinta);font:16px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}canvas:active{cursor:grabbing}
+#carga{position:fixed;inset:0;display:grid;place-content:center;gap:12px;text-align:center;background:#cfc6b8;z-index:3;padding:16px}
+#carga h1{margin:0;font-size:36px;line-height:1.05}#carga progress{width:240px;accent-color:var(--madera);justify-self:center}
+nav,#panel{position:fixed;background:var(--pared);border-radius:12px;box-shadow:0 4px 18px #2d211a40}
+nav{left:50%;bottom:16px;transform:translateX(-50%);display:flex;padding:5px;max-width:calc(100% - 32px);overflow-x:auto}
+button{font:600 15px/1 Figtree,system-ui,sans-serif;color:inherit;background:none;border:0;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer;white-space:nowrap;flex:none}
+button:hover{background:#2d211a14}button[aria-pressed=true]{background:var(--madera);color:#fff}
+:focus-visible{outline:3px solid var(--madera);outline-offset:2px}
+#panel{right:16px;top:16px;width:220px}
+summary{padding:12px 14px;font-weight:600;cursor:pointer;min-height:44px}
+#panel div{padding:0 14px 12px}label{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+input[type=color]{width:52px;height:34px;padding:0;border:2px solid #2d211a55;border-radius:8px;background:none;cursor:pointer}
+#panel button{border:2px solid #2d211a33;width:100%;margin-top:6px}
+#ayuda{position:fixed;left:16px;top:16px;max-width:min(300px,calc(100% - 268px));margin:0;font-size:14px;color:#fff;background:#2d211acc;padding:8px 12px;border-radius:10px}
+@media(max-width:600px){#panel{width:170px}#ayuda{max-width:calc(100% - 218px)}nav{left:16px;right:16px;transform:none}}
+</style></head><body>
+<div id="carga"><h1>Living en 3D</h1><progress id="barra" max="1" value="0"></progress><span id="pct">Cargando…</span></div>
+<canvas id="c" tabindex="0" aria-label="Vista 3D del living"></canvas>
+<p id="ayuda">Arrastrá para mirar. Rueda, pellizco o flechas para moverte.</p>
+<details id="panel"><summary>Probar colores</summary><div id="colores"></div></details>
+<nav id="vistas" aria-label="Vistas"></nav>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const $=i=>document.getElementById(i), V=(x,y,z)=>new T.Vector3(x,z,-y);   // x, y (hacia la ventana), z altura, en metros
+const canvas=$('c'), R=new T.WebGLRenderer({canvas,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2)); R.toneMapping=T.AgXToneMapping; R.toneMappingExposure=2.5;
+const S=new T.Scene(), cam=new T.PerspectiveCamera(75,1,.03,80);
+const VISTAS={foto:['Como la foto',[1.52,.05,1.70],0,-.01],comedor:['Comedor',[2.85,.35,1.45],-.65,-.17],estar:['Estar',[.35,2.95,1.45],.50,-.2],ventana:['Desde la ventana',[2.55,6.80,1.50],-2.86,-.1],maqueta:['Maqueta']};
+const COLORES={Paredes:['Pared gris calido','#b5aba0'],Sofá:['Tela sofa','#4b4646'],Sillón:['Tela sillon','#7f7f81'],Puffs:['Tela puff','#6d6864'],Sillas:['Tela sillas','#a29c92'],Cortinas:['Cortina lino','#b5aca0']};
+const st={v:'foto',p:[1.52,.05,1.70],yaw:0,pitch:-.01,o:[-.75,.75,9],col:{}};
+const mats={};
+// --- carga con progreso ---
+const TOTAL=9e6; let got=0;
+async function bajar(f){const r=await fetch(f); if(!r.ok)throw Error(f+' '+r.status); const rd=r.body.getReader(),b=[]; for(;;){const{done,value}=await rd.read(); if(done)break; b.push(value); got+=value.length; const k=Math.min(.99,got/TOTAL); $('barra').value=k; $('pct').textContent=Math.round(k*100)+' %'} return new Blob(b)}
+async function tex(f,{rep,srgb=true,ch=0}={}){const bm=await createImageBitmap(await bajar(f),{colorSpaceConversion:'none'}); const t=new T.Texture(bm); t.flipY=false; if(srgb)t.colorSpace=T.SRGBColorSpace; if(rep){t.wrapS=t.wrapT=T.RepeatWrapping; t.repeat.set(rep,rep)} t.channel=ch; t.anisotropy=8; t.needsUpdate=true; return t}
+async function boot(prev){
+  if(prev?.v)Object.assign(st,prev);
+  const [glb,luz,...x]=await Promise.all([bajar('living.glb').then(b=>b.arrayBuffer()),bajar('luz.json').then(b=>b.text()).then(JSON.parse),
+    tex('luz_casa.jpg',{ch:1}),tex('luz_muebles.jpg',{ch:1}),tex('parquet.jpg'),tex('alfombra.jpg'),tex('cuadro.jpg'),tex('tela.jpg',{rep:2.2}),tex('tela2.jpg',{rep:3.5}),tex('lino.jpg',{rep:2}),tex('madera.jpg',{rep:2}),tex('afuera.jpg')]);
+  const L={casa:x[0],muebles:x[1]}, [,,parquet,alfombra,cuadro,tela,tela2,lino,madera,afuera]=x;
+  afuera.flipY=true; // el fondo se dibuja en una esfera propia
+  const cielo=new T.Mesh(new T.SphereGeometry(40,48,24),new T.MeshBasicMaterial({map:afuera,side:T.BackSide,color:new T.Color(1.7,1.75,1.7)})); cielo.scale.y=-1; cielo.rotation.y=2.4; cielo.position.set(1.5,2,-7); S.add(cielo);
+  const g=await new GLTFLoader().parseAsync(glb,'');
+  const def={'Parquet':{map:parquet,bumpMap:parquet,bumpScale:.6,roughness:.27},'Alfombra':{map:alfombra,bumpMap:alfombra,bumpScale:3},'Cuadro':{map:cuadro,roughness:.25},
+    'Tela sofa':{map:tela,bumpMap:tela},'Tela sillon':{map:tela,bumpMap:tela},'Tela puff':{map:tela,bumpMap:tela},'Tela sillas':{map:tela2,bumpMap:tela2},'Cortina lino':{map:lino,side:2},
+    'Madera sillas':{map:madera,color:'#ab7a4c'},'Madera oscura':{map:madera,color:'#5a3c2a'},'Blanco satinado':{side:2},'Pantalla':{roughness:.08}};
+  g.scene.traverse(o=>{ if(!o.isMesh)return; let p=o; while(p.parent&&p.parent!==g.scene)p=p.parent; const grupo=p.name, n=o.material.name, k=grupo+n;
+    if(n==='Vidrio'){o.visible=false;return}
+    if(n==='Voile'){o.material=new T.MeshBasicMaterial({color:new T.Color(1.15,1.17,1.15),transparent:true,opacity:.55,side:2,depthWrite:false});
+      o.material.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('void main() {','varying vec3 vN2;\nvoid main() { vN2=normal;');s.fragmentShader=s.fragmentShader.replace('void main() {','varying vec3 vN2;\nvoid main() {').replace('#include <opaque_fragment>','float pl=abs(normalize(vN2).z); outgoingLight*=.62+.38*pl; diffuseColor.a=mix(.86,.45,pl);\n#include <opaque_fragment>')}; return}
+    if(!mats[k]){ const b=o.material, e=def[n]||{}; const m=new T.MeshStandardMaterial({color:e.map&&!e.color&&/Parquet|Alfombra|Cuadro/.test(n)?'#fff':b.color,roughness:b.roughness,...e}); m.name=n;
+      if(n==='LED'){mats[k]=new T.MeshBasicMaterial({color:new T.Color(6,4.6,3)})}
+      else{ m.lightMap=L[grupo]; m.lightMapIntensity=luz[grupo]*Math.PI; m.envMapIntensity=.9;
+        m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_maps>',T.ShaderChunk.lights_fragment_maps.replace(/iblIrradiance \+= getIBLIrradiance\([^;]*;/,''))}; mats[k]=m } }
+    o.material=mats[k] });
+  S.add(g.scene); pintar();
+  // reflejos: se captura el propio ambiente
+  const rt=new T.WebGLCubeRenderTarget(256,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}), cc=new T.CubeCamera(.05,60,rt); cc.position.copy(V(1.7,4.3,1.25)); S.add(cc); const tm=R.toneMapping; R.toneMapping=T.NoToneMapping; cc.update(R,S); R.toneMapping=tm; S.environment=new T.PMREMGenerator(R).fromCubemap(rt.texture).texture;
+  $('carga').remove(); marcar(); medir(); globalThis.listo=true;
+}
+function pintar(){for(const[k,[m,d]]of Object.entries(COLORES))for(const x of Object.values(mats))if(x.name===m)x.color.set(st.col[k]||d); pedir()}
+// --- camara ---
+let anim=null,cola=false; const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function aplicar(){ const a=cam.aspect; const fv=st.v==='maqueta'?40:Math.min(96,2*Math.atan(Math.tan((a<1?40:46)*Math.PI/180)/a)*180/Math.PI); cam.fov=fv; cam.updateProjectionMatrix();
+  if(st.v==='maqueta'){const c=V(1.57,3.6,.6),[y,p,d]=st.o,D=d*Math.max(1,1.15/a); cam.position.set(c.x+D*Math.sin(y)*Math.cos(p),c.y+D*Math.sin(p),c.z+D*Math.cos(y)*Math.cos(p)); cam.lookAt(c)}
+  else{cam.position.copy(V(...st.p)); cam.rotation.set(st.pitch,-st.yaw,0,'YXZ')} }
+function pedir(){if(!cola){cola=true;requestAnimationFrame(cuadro)}}
+const teclas=new Set(); let antes=0;
+function cuadro(t){cola=false; const dt=Math.min(.05,(t-antes)/1000||0); antes=t;
+  if(anim){const k=Math.min(1,(t-anim.t)/900),e=k*k*(3-2*k); st.p=anim.a.p.map((v,i)=>v+(anim.b.p[i]-v)*e); st.yaw=anim.a.yaw+(anim.b.yaw-anim.a.yaw)*e; st.pitch=anim.a.pitch+(anim.b.pitch-anim.a.pitch)*e; if(k===1)anim=null; pedir()}
+  if(teclas.size){const h=q=>q.some(x=>teclas.has(x)); mover((h(['w','arrowup'])-h(['s','arrowdown']))*dt*1.8,(h(['d','arrowright'])-h(['a','arrowleft']))*dt*1.8); pedir()}
+  aplicar(); R.render(S,cam)}
+function mover(f,l){ if(st.v==='maqueta'){st.o[2]=Math.min(16,Math.max(4,st.o[2]-f*3));st.o[0]+=l;return} const s=Math.sin(st.yaw),c=Math.cos(st.yaw); st.p[0]=Math.min(3.0,Math.max(.14,st.p[0]+s*f+c*l)); st.p[1]=Math.min(6.85,Math.max(.05,st.p[1]+c*f-s*l)) }
+function ir(k){const[,p,yaw,pitch]=VISTAS[k],era=st.v; st.v=k; if(p){ const b={p,yaw,pitch}; let y=st.yaw; while(y-yaw>Math.PI)y-=2*Math.PI; while(yaw-y>Math.PI)y+=2*Math.PI; if(era==='maqueta'||reduce)Object.assign(st,{p:[...p],yaw,pitch}); else anim={t:performance.now(),a:{p:[...st.p],yaw:y,pitch:st.pitch},b} } marcar(); pedir()}
+function marcar(){for(const b of $('vistas').children)b.setAttribute('aria-pressed',b.dataset.v===st.v)}
+function medir(){const w=innerWidth,h=innerHeight; R.setSize(w,h,false); cam.aspect=w/h; pedir()}
+for(const[k,v]of Object.entries(VISTAS)){const b=document.createElement('button'); b.textContent=v[0]; b.dataset.v=k; b.onclick=()=>ir(k); $('vistas').append(b)}
+for(const[k,[,d]]of Object.entries(COLORES)){const l=document.createElement('label'),i=document.createElement('input'); l.append(k,i); i.type='color'; i.id='color-'+k; i.value=d; i.oninput=()=>{st.col[k]=i.value;pintar()}; $('colores').append(l)}
+{const b=document.createElement('button'); b.textContent='Volver a los originales'; b.onclick=()=>{st.col={};for(const k in COLORES)$('color-'+k).value=COLORES[k][1];pintar()}; $('colores').append(b)}
+const dedos=new Map(); let sep=0;
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);dedos.set(e.pointerId,[e.clientX,e.clientY]);sep=0;anim=null;canvas.focus()});
+canvas.addEventListener('pointermove',e=>{const d=dedos.get(e.pointerId); if(!d)return; const dx=e.clientX-d[0],dy=e.clientY-d[1]; dedos.set(e.pointerId,[e.clientX,e.clientY]);
+  if(dedos.size===2){const[a,b]=[...dedos.values()],n=Math.hypot(a[0]-b[0],a[1]-b[1]); if(sep)mover((n-sep)*.008,0); sep=n}
+  else if(st.v==='maqueta'){st.o[0]-=dx*.006;st.o[1]=Math.min(1.5,Math.max(.1,st.o[1]+dy*.006))}
+  else{st.yaw-=dx*.0035;st.pitch=Math.min(1.2,Math.max(-1.2,st.pitch+dy*.0035))} pedir()});
+for(const n of['pointerup','pointercancel'])canvas.addEventListener(n,e=>{dedos.delete(e.pointerId);sep=0});
+canvas.addEventListener('wheel',e=>{e.preventDefault();anim=null;mover(-Math.sign(e.deltaY)*Math.min(60,Math.abs(e.deltaY))*.003,0);pedir()},{passive:false});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase(); if(e.target.matches('input,button,summary')||!/^(arrow.*|[wasd])$/.test(k))return; e.preventDefault(); anim=null; teclas.add(k); pedir()}); addEventListener('keyup',e=>teclas.delete(e.key.toLowerCase())); addEventListener('blur',()=>teclas.clear());
+addEventListener('resize',medir);
+const hot=globalThis.claude?.hot; hot?.snapshot?.(()=>({v:st.v,p:st.p,yaw:st.yaw,pitch:st.pitch,o:st.o,col:st.col}));
+const arr=d=>boot(d).then(()=>{for(const k in st.col)$('color-'+k).value=st.col[k]}).catch(e=>{$('pct').textContent='No se pudo cargar: '+e.message});
+hot?.ready?hot.ready(arr):arr(hot?.data);
+</script></body></html>
