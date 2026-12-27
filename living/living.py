@@ -12,7 +12,8 @@ sc=bpy.context.scene; link=sc.collection.objects.link
 
 NUEVO=os.environ.get('DISENO','nuevo')=='nuevo'     # DISENO=actual reproduce la foto
 # diseño nuevo de molduras (m, desde la ventana): ver molduras/index.html
-MOLD=dict(margen=.12,sep=.12,anchos=[.64,2.20,.64,2.20,.64],piso=.20,techo=.23,corte=.93)
+CHAISE=os.environ.get('CHAISE','comedor'); CH_SALE=1.60   # lado de la chaise (comedor/ventana) y cuanto sale de la pared
+MOLD=dict(margen=.12,sep=.12,anchos=[.56,2.32,.56,2.32,.56],piso=.20,techo=.23,corte=.93)
 # ---------------- materiales ----------------
 def img(n,data=False):
     i=bpy.data.images.load(os.path.join(TEX,n),check_existing=True)
@@ -262,18 +263,30 @@ silla(.62,1.98,-math.pi/2+.05,2); silla(.62,2.58,-math.pi/2-.03,3); silla(1.42,1
 RX0,RX1,RY0,RY1=(.70,2.45,3.80,6.30) if NUEVO else (.70,2.45,3.62,6.12)
 nx,ny=2,2; o=obj('Alfombra',[(RX0,RY0,.011),(RX1,RY0,.011),(RX1,RY1,.011),(RX0,RY1,.011),(RX0-.004,RY0-.004,0),(RX1+.004,RY0-.004,0),(RX1+.004,RY1+.004,0),(RX0-.004,RY1+.004,0)],[(0,1,2,3),(4,5,1,0),(5,6,2,1),(6,7,3,2),(7,4,0,3)],rugM,uv=lambda c:((c.x-RX0)/(RX1-RX0),(c.y-RY0)/(RY1-RY0)))
 # sofa: respaldo contra pared derecha, mira a la TV (-x)
-S0,S1,SX,SB=(4.01,6.11,2.17,3.09) if NUEVO else (3.86,5.90,2.17,3.09)
+S0,S1,SX,SB=(LARGO-3.06,LARGO-.86,2.17,3.09) if NUEVO else (3.86,5.90,2.17,3.09)
 soft('Sofa base',(SX+.02,S0+.18,.07),(SB,S1-.18,.30),sofaM,.02); soft('Sofa respaldo',(SB-.20,S0+.10,.10),(SB,S1-.10,.70),sofaM,.05)
 for a,b in((S0,S0+.21),(S1-.21,S1)): soft('Sofa brazo',(SX,a,.065),(SB-.015,b,.615),sofaM,.05,.003)
-m=(S0+S1)/2
-for i,(a,b) in enumerate(((S0+.215,m-.004),(m+.004,S1-.215))):
-    pad('Sofa asiento',.70,b-a,.175,sofaM,14,16,2.6,None,T(SX+.335,(a+b)/2,.385),.003,i+1)
-    R=Matrix.Translation((SB-.275,(a+b)/2+(.01,-.02)[i],.665))@Matrix.Rotation(-math.pi/2+.27,4,'Y')@Matrix.Rotation((.03,-.02)[i],4,'X')
-    pad('Sofa almohadon',.50,b-a+.01,.27,sofaM,6,3.2,2.0,None,R,.007,i+5)
+if NUEVO:   # esquinero: 3 almohadones, el primero con chaise
+    Y=(lambda t:S0+t) if CHAISE=='comedor' else (lambda t:S1-t)
+    def tramo(a,b): return min(Y(a),Y(b)),max(Y(a),Y(b))
+    XC=SB-CH_SALE; c0,c1=tramo(.215,.965)
+    soft('Chaise base',(XC+.02,c0,.07),(SX+.06,c1,.30),sofaM,.02)
+    pad('Chaise asiento',SB-.205-XC,c1-c0-.008,.175,sofaM,16,18,2.6,None,T((XC+SB-.205)/2,(c0+c1)/2,.385),.003,1)
+    a_,b_=tramo(.97,S1-S0-.215); pad('Sofa asiento',.70,b_-a_,.175,sofaM,14,16,2.6,None,T(SX+.335,(a_+b_)/2,.385),.003,2)
+    for i,(p_,q_) in enumerate(((.215,.965),(.965,1.475),(1.475,1.985))):
+        a_,b_=tramo(p_,q_); Q=Matrix.Translation((SB-.275,(a_+b_)/2,.665))@Matrix.Rotation(-math.pi/2+.27,4,'Y')@Matrix.Rotation((.02,-.02,.01)[i],4,'X')
+        pad('Sofa almohadon',.50,b_-a_+.01,.25,sofaM,6,3.4,2.0,None,Q,.006,i+5)
+    for y in(c0+.06,c1-.06): box('Sofa pata',(XC+.05,y-.035,0),(XC+.14,y+.035,.072),dark,.003)
+else:
+    m=(S0+S1)/2
+    for i,(a,b) in enumerate(((S0+.215,m-.004),(m+.004,S1-.215))):
+        pad('Sofa asiento',.70,b-a,.175,sofaM,14,16,2.6,None,T(SX+.335,(a+b)/2,.385),.003,i+1)
+        R=Matrix.Translation((SB-.275,(a+b)/2+(.01,-.02)[i],.665))@Matrix.Rotation(-math.pi/2+.27,4,'Y')@Matrix.Rotation((.03,-.02)[i],4,'X')
+        pad('Sofa almohadon',.50,b-a+.01,.27,sofaM,6,3.2,2.0,None,R,.007,i+5)
 for x in(SX+.10,SB-.13):
     for y in(S0+.07,S1-.07): box('Sofa pata',(x-.055,y-.035,0),(x+.055,y+.035,.066),dark,.003)
 # puffs
-for x,r in((1.10,.02),(1.545,-.02)):
+for x,r in(() if NUEVO else ((1.10,.02),(1.545,-.02))):
     M4=T(x,4.30 if NUEVO else 4.06,.012,r); soft('Puff',(-.205,-.205,.012),(.205,.205,.40),poufM,.028,.004,M4); pad('Puff tapa',.40,.40,.05,poufM,10,8,2,None,M4@Matrix.Translation((0,0,.398)),.002,x)
     box('Puff base',(-.18,-.18,0),(.18,.18,.02),gap,M4=M4)
 # sillon individual, mira a la camara
@@ -285,6 +298,8 @@ for s in(-1,1):
     def brazo(p,s=s): return Vector((p.z+s*.06*(p.y+.2)**2,p.x,p.y-.10*p.x*(p.y>-.05)*1.0))
     pad('Sillon brazo',.60,.42,.085,armM,9,14,2.6,brazo,K(s*.292,.01,.41),.002,6+s)
 for x,y,sx,sy in((-.24,.25,-1,1),(.24,.25,1,1),(-.23,-.25,-1,-1),(.23,-.25,1,-1)): tube('Sillon pata',(x+sx*.045,y+sy*.05,0),(x,y,.215),.011,.021,dark,M4=M4)
+if NUEVO and CHAISE=='ventana':   # sin lugar para el sillon individual
+    for o in [o for o in sc.objects if o.name.startswith('Sillon')]: bpy.data.objects.remove(o)
 # mueble TV
 U0,U1,UD,UH=(4.14,5.94,.40,.40) if NUEVO else (4.42,6.22,.40,.40)
 box('Mueble base',(.03,U0+.02,0),(UD-.03,U1-.02,.03),gap); box('Mueble abajo',(.01,U0,.03),(UD-.02,U1,.05),white,.002); box('Mueble tapa',(.01,U0,UH-.02),(UD,U1,UH),white,.002)
@@ -295,7 +310,7 @@ box('Frente 1',(UD-.02,U0+.001,.032),(UD,U0+w-.002,UH-.023),white,.002); box('Fr
 box('Frente 2',(UD-.02,U0+w+.002,.032),(UD,U0+2*w-.002,.235),white,.002); box('Estante',(.02,U0+w,.235),(UD-.01,U0+2*w,.250),white,.001)
 box('Deco',(.12,U0+.75,.251),(.33,U0+1.06,.295),black,.004)
 # TV 55"
-C=5.06 if NUEVO else 5.28; box('TV',(.185,C-.615,.475),(.212,C+.615,1.185),black,.004); box('TV pantalla',(.2115,C-.609,.486),(.2128,C+.609,1.179),screen); box('TV lomo',(.14,C-.4,.52),(.186,C+.4,.90),black,.012)
+C=LARGO-1.96 if NUEVO else 5.28; box('TV',(.185,C-.615,.475),(.212,C+.615,1.185),black,.004); box('TV pantalla',(.2115,C-.609,.486),(.2128,C+.609,1.179),screen); box('TV lomo',(.14,C-.4,.52),(.186,C+.4,.90),black,.012)
 for y in(C-.45,C+.45):
     for dx in(-.11,.13): sweep('TV pie',[((.198+dx,y,UH+.006),.022,.010),((.198,y,.485),.022,.012)],black,.002,up=(0,1,0))
 # planta en el rincon de la ventana (Poly Haven, CC0)
