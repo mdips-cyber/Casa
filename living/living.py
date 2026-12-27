@@ -3,7 +3,7 @@ x: 0 = pared TV, 3.14 = pared molduras · y: 0 = pared detras de la camara, 7.04
 import bpy, math, os, sys, random
 from mathutils import Vector, Matrix, noise, Euler
 HERE=os.path.dirname(os.path.abspath(__file__)); TEX=os.path.join(HERE,'tex')
-A,LARGO,ALTO=3.14,7.04,2.50          # ALTO es estimado por la foto
+A,LARGO,ALTO=3.14,7.04,2.57
 Y_PUERTA=LARGO-3.04                  # la pared del TV mide 3.04
 random.seed(3)
 view=sys.argv[1] if len(sys.argv)>1 else 'foto'; WEB=view=='web'   # web: malla liviana para el visor

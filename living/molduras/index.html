@@ -28,9 +28,9 @@ label.k{display:flex;gap:10px;align-items:center;min-height:44px}.k input{width:
 <div id="ctl"></div>
 <p id="total"></p>
 <div class="fila"><button id="deshacer">Deshacer</button><button id="iguales">Igualar anchos</button><button class="pri" id="copiar">Copiar diseño</button></div>
-<p>Cuando te guste, copiá el diseño y pegalo en el chat para pasarlo al render. La altura de 2,50 m, los paños actuales y el largo del sofá son estimados.</p></main>
+<p>Cuando te guste, copiá el diseño y pegalo en el chat para pasarlo al render. La pared mide 2,57 m de alto. Los paños actuales, el zócalo y la cornisa son estimados.</p></main>
 <script>{
-const $=i=>document.getElementById(i),A=704,H=250;
+const $=i=>document.getElementById(i),A=704,H=257;
 const base={n:6,m:15,sep:15,inf:20,sup:23,dos:false,corte:90,doble:false,dentro:7,sofa:true,sw:220,sd:86,w:[59,116,115,110,109,90]};
 const IDEA={n:5,m:12,sep:12,inf:20,sup:23,w:[56,232,56,232,56],sw:220,sd:86,dos:true,corte:93};
 const PRE={'Angosto y largo, doble':IDEA,'Angosto y largo, simple':{...IDEA,dos:false},'Actual':{sw:204,sd:114},'Paños iguales':{n:6,w:[1,1,1,1,1,1]},'Ancho y angosto':{n:7,w:[1,2.4,1,2.4,1,2.4,1],sep:12},'Dos alturas':{n:6,w:[1,1,1,1,1,1],dos:true,sep:12,inf:18,sup:20},'Doble marco':{n:5,w:[1,1,1,1,1],doble:true}};
