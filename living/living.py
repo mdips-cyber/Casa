@@ -10,6 +10,9 @@ view=sys.argv[1] if len(sys.argv)>1 else 'foto'; WEB=view=='web'   # web: malla 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene; link=sc.collection.objects.link
 
+NUEVO=os.environ.get('DISENO','nuevo')=='nuevo'     # DISENO=actual reproduce la foto
+# diseño nuevo de molduras (m, desde la ventana): ver molduras/index.html
+MOLD=dict(margen=.12,sep=.12,anchos=[.64,2.20,.64,2.20,.64],piso=.20,techo=.23,corte=.93)
 # ---------------- materiales ----------------
 def img(n,data=False):
     i=bpy.data.images.load(os.path.join(TEX,n),check_existing=True)
@@ -181,7 +184,13 @@ def cuadro_mold(y0,y1,z0,z1):
     for i in range(4):
         for j in range(n-1): a,b=i*n+j,((i+1)%4)*n+j; f.append((a,b,b+1,a+1))
     recalc(obj('Moldura',v,f,wall))
-for a,b in((.12,1.02),(1.17,2.26),(2.41,3.51),(3.66,4.81),(4.96,6.12),(6.27,6.86)): cuadro_mold(a,b,.20,2.27)
+if NUEVO:
+    x_=MOLD['margen']
+    for w_ in MOLD['anchos']:
+        for z0,z1 in((MOLD['piso'],MOLD['corte']-MOLD['sep']/2),(MOLD['corte']+MOLD['sep']/2,ALTO-MOLD['techo'])): cuadro_mold(LARGO-x_-w_,LARGO-x_,z0,z1)
+        x_+=w_+MOLD['sep']
+else:
+  for a,b in((.12,1.02),(1.17,2.26),(2.41,3.51),(3.66,4.81),(4.96,6.12),(6.27,6.86)): cuadro_mold(a,b,.20,2.27)
 
 # ---------------- ventana, balcon, cortinas ----------------
 W0,W1=VL+.03,VR-.03; mid=1.62
@@ -250,10 +259,10 @@ silla(1.0,1.60,.03,0); silla(.985,2.80,math.pi+.02,1)
 silla(.62,1.98,-math.pi/2+.05,2); silla(.62,2.58,-math.pi/2-.03,3); silla(1.42,1.98,math.pi/2-.04,4); silla(1.42,2.58,math.pi/2+.03,5)
 
 # ---------------- estar ----------------
-RX0,RX1,RY0,RY1=.70,2.45,3.62,6.12
+RX0,RX1,RY0,RY1=(.70,2.45,3.80,6.30) if NUEVO else (.70,2.45,3.62,6.12)
 nx,ny=2,2; o=obj('Alfombra',[(RX0,RY0,.011),(RX1,RY0,.011),(RX1,RY1,.011),(RX0,RY1,.011),(RX0-.004,RY0-.004,0),(RX1+.004,RY0-.004,0),(RX1+.004,RY1+.004,0),(RX0-.004,RY1+.004,0)],[(0,1,2,3),(4,5,1,0),(5,6,2,1),(6,7,3,2),(7,4,0,3)],rugM,uv=lambda c:((c.x-RX0)/(RX1-RX0),(c.y-RY0)/(RY1-RY0)))
 # sofa: respaldo contra pared derecha, mira a la TV (-x)
-S0,S1,SX,SB=3.86,5.90,2.17,3.09
+S0,S1,SX,SB=(4.01,6.11,2.17,3.09) if NUEVO else (3.86,5.90,2.17,3.09)
 soft('Sofa base',(SX+.02,S0+.18,.07),(SB,S1-.18,.30),sofaM,.02); soft('Sofa respaldo',(SB-.20,S0+.10,.10),(SB,S1-.10,.70),sofaM,.05)
 for a,b in((S0,S0+.21),(S1-.21,S1)): soft('Sofa brazo',(SX,a,.065),(SB-.015,b,.615),sofaM,.05,.003)
 m=(S0+S1)/2
@@ -265,10 +274,10 @@ for x in(SX+.10,SB-.13):
     for y in(S0+.07,S1-.07): box('Sofa pata',(x-.055,y-.035,0),(x+.055,y+.035,.066),dark,.003)
 # puffs
 for x,r in((1.10,.02),(1.545,-.02)):
-    M4=T(x,4.06,.012,r); soft('Puff',(-.205,-.205,.012),(.205,.205,.40),poufM,.028,.004,M4); pad('Puff tapa',.40,.40,.05,poufM,10,8,2,None,M4@Matrix.Translation((0,0,.398)),.002,x)
+    M4=T(x,4.30 if NUEVO else 4.06,.012,r); soft('Puff',(-.205,-.205,.012),(.205,.205,.40),poufM,.028,.004,M4); pad('Puff tapa',.40,.40,.05,poufM,10,8,2,None,M4@Matrix.Translation((0,0,.398)),.002,x)
     box('Puff base',(-.18,-.18,0),(.18,.18,.02),gap,M4=M4)
 # sillon individual, mira a la camara
-M4=T(1.50,6.18,0,math.pi-.16); K=lambda x,y,z,rx=0,ry=0: M4@Matrix.Translation((x,y,z))@Euler((rx,ry,0)).to_matrix().to_4x4()
+M4=T(.78,6.42,0,math.pi+.62) if NUEVO else T(1.50,6.18,0,math.pi-.16); K=lambda x,y,z,rx=0,ry=0: M4@Matrix.Translation((x,y,z))@Euler((rx,ry,0)).to_matrix().to_4x4()
 soft('Sillon base',(-.27,-.29,.20),(.27,.30,.33),armM,.025,.002,M4)
 pad('Sillon asiento',.52,.55,.125,armM,9,12,2.4,None,K(0,.035,.385),.002,3)
 pad('Sillon respaldo',.60,.56,.125,armM,7,10,2.3,lambda p:Vector((p.x,p.y,p.z+.35*p.x*p.x)),K(0,-.285,.56,math.pi/2+.20-0),.002,4)
@@ -277,18 +286,27 @@ for s in(-1,1):
     pad('Sillon brazo',.60,.42,.085,armM,9,14,2.6,brazo,K(s*.292,.01,.41),.002,6+s)
 for x,y,sx,sy in((-.24,.25,-1,1),(.24,.25,1,1),(-.23,-.25,-1,-1),(.23,-.25,1,-1)): tube('Sillon pata',(x+sx*.045,y+sy*.05,0),(x,y,.215),.011,.021,dark,M4=M4)
 # mueble TV
-U0,U1,UD,UH=4.42,6.22,.40,.40
+U0,U1,UD,UH=(4.14,5.94,.40,.40) if NUEVO else (4.42,6.22,.40,.40)
 box('Mueble base',(.03,U0+.02,0),(UD-.03,U1-.02,.03),gap); box('Mueble abajo',(.01,U0,.03),(UD-.02,U1,.05),white,.002); box('Mueble tapa',(.01,U0,UH-.02),(UD,U1,UH),white,.002)
 w=(U1-U0)/3
 for i in range(4): y=U0+w*i; box('Mueble lateral',(.01,max(U0,y-.009),.05),(UD-.02,min(U1,y+.009) if i else U0+.018,UH-.02),white,.001)
 box('Mueble fondo',(.01,U0,.03),(.03,U1,UH),white)
 box('Frente 1',(UD-.02,U0+.001,.032),(UD,U0+w-.002,UH-.023),white,.002); box('Frente 3',(UD-.02,U0+2*w+.002,.032),(UD,U1-.001,UH-.023),white,.002)
 box('Frente 2',(UD-.02,U0+w+.002,.032),(UD,U0+2*w-.002,.235),white,.002); box('Estante',(.02,U0+w,.235),(UD-.01,U0+2*w,.250),white,.001)
-box('Deco',(.12,5.05,.251),(.33,5.36,.295),black,.004)
+box('Deco',(.12,U0+.75,.251),(.33,U0+1.06,.295),black,.004)
 # TV 55"
-C=5.28; box('TV',(.185,C-.615,.475),(.212,C+.615,1.185),black,.004); box('TV pantalla',(.2115,C-.609,.486),(.2128,C+.609,1.179),screen); box('TV lomo',(.14,C-.4,.52),(.186,C+.4,.90),black,.012)
+C=5.06 if NUEVO else 5.28; box('TV',(.185,C-.615,.475),(.212,C+.615,1.185),black,.004); box('TV pantalla',(.2115,C-.609,.486),(.2128,C+.609,1.179),screen); box('TV lomo',(.14,C-.4,.52),(.186,C+.4,.90),black,.012)
 for y in(C-.45,C+.45):
     for dx in(-.11,.13): sweep('TV pie',[((.198+dx,y,UH+.006),.022,.010),((.198,y,.485),.022,.012)],black,.002,up=(0,1,0))
+# planta en el rincon de la ventana (Poly Haven, CC0)
+if NUEVO and not WEB:
+    PX,PY=2.76,LARGO-.47; antes=set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=TEX+'/planta/pachira_aquatica_01.gltf')
+    for o in set(bpy.data.objects)-antes:
+        if o.type=='MESH' and o.name.endswith('_a'): m_=o.matrix_world.copy(); o.parent=None; o.matrix_world=Matrix.Translation((PX,PY,.30))@Matrix.Rotation(1.2,4,'Z')@Matrix.Scale(.92,4)@Matrix.Translation((1.975,-.01,0))@m_
+        else: bpy.data.objects.remove(o)
+    barro=paint('Maceta','c9c3b8',.7,.3); tierra=paint('Tierra','3a2a20',1,.8)
+    n=64; pr=[(.0,.0),(.125,.0),(.165,.33),(.165,.345),(.150,.345),(.146,.31)]; v=[(PX+r_*math.cos(2*math.pi*k/n),PY+r_*math.sin(2*math.pi*k/n),z) for r_,z in pr for k in range(n)]
+    bevel(recalc(obj('Maceta',v,[(g*n+k,g*n+(k+1)%n,(g+1)*n+(k+1)%n,(g+1)*n+k) for g in range(5) for k in range(n)],barro)),.004); obj('Tierra',v[5*n:],[tuple(range(n))],tierra)
 # cuadro y electricidad
 P0,P1,Z0,Z1=1.62,2.68,1.20,1.92
 for a,b in(((P0,Z0),(P1,Z0+.014)),((P0,Z1-.014),(P1,Z1)),((P0,Z0),(P0+.014,Z1)),((P1-.014,Z0),(P1,Z1))): box('Marco cuadro',(0,a[0],a[1]),(.03,b[0],b[1]),black,.0015)
@@ -320,6 +338,7 @@ def cam(name,loc,to,fpx,shift=(0,0),ref=1200):
 CAMS={'foto':(cam('foto',(1.52,.05,1.70),(1.52,7,1.70),718,(0,-27/1200)),(3,4)),
  'estar':(cam('estar',(.35,2.95,1.45),(2.0,6.0,.72),900,ref=1600),(3,2)),
  'desde_ventana':(cam('desde_ventana',(2.55,6.80,1.50),(1.05,1.6,.95),850,ref=1600),(3,2)),
+ 'molduras':(cam('molduras',(.22,1.05,1.50),(3.0,4.75,1.10),800,ref=1600),(3,2)),
  'comedor':(cam('comedor',(2.85,.35,1.45),(.75,3.1,.80),950,ref=1600),(3,2))}
 W=int(sys.argv[2]) if len(sys.argv)>2 else 600; N=int(sys.argv[3]) if len(sys.argv)>3 else 48
 r=sc.render; r.engine='CYCLES'; cy=sc.cycles; cy.device='CPU'; cy.samples=N; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.015
