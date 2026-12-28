@@ -183,7 +183,7 @@ cornisa([(0,0),(A,0),(A,LARGO-.07),(0,LARGO-.07)]); box('Cornisa relleno',(0,LAR
 # molduras de pared derecha
 def cuadro_mold(y0,y1,z0,z1):
     c=lambda a,b,h0,h1,f,n=8:[(a+(b-a)*k/n,h0+(h1-h0)*k/n+f*math.sin(math.pi*k/n)) for k in range(n+1)]   # tramo curvo
-    pr=[(0,0)]+c(0,.0085,.0070,.0082,.0024)+c(.0088,.0228,.0064,.0068,-.0012)+c(.0231,.030,.0052,.0022,.0012)+[(.030,0)]; n=len(pr); v=[];f=[]   # perfil de pino elegido: 30 x 10 mm
+    pr=[(0,0)]+c(0,.0085,.0055,.0088,.0014)+c(.0087,.0229,.0081,.0078,-.0005)+c(.0231,.030,.0071,.0042,.0009)+[(.030,0)]; n=len(pr); v=[];f=[]   # perfil de pino elegido: 30 x 10 mm
     for sy,sz,y,z in((1,1,y0,z0),(-1,1,y1,z0),(-1,-1,y1,z1),(1,-1,y0,z1)): v+=[(A-h,y+sy*d,z+sz*d) for d,h in pr]
     for i in range(4):
         for j in range(n-1): a,b=i*n+j,((i+1)%4)*n+j; f.append((a,b,b+1,a+1))
