@@ -323,12 +323,12 @@ if NUEVO and not WEB:
     barro=paint('Maceta','c9c3b8',.7,.3); tierra=paint('Tierra','3a2a20',1,.8)
     n=64; pr=[(.0,.0),(.125,.0),(.165,.33),(.165,.345),(.150,.345),(.146,.31)]; v=[(PX+r_*math.cos(2*math.pi*k/n),PY+r_*math.sin(2*math.pi*k/n),z) for r_,z in pr for k in range(n)]
     bevel(recalc(obj('Maceta',v,[(g*n+k,g*n+(k+1)%n,(g+1)*n+(k+1)%n,(g+1)*n+k) for g in range(5) for k in range(n)],barro)),.004); obj('Tierra',v[5*n:],[tuple(range(n))],tierra)
-# cuadro (o espejo con ESPEJO=1) y electricidad
+# cuadro (o espejo con ESPEJO=mediano/grande) y electricidad
 if os.environ.get('ESPEJO'):   # centrado con la mesa, 1.40 x 1.00; la tecla de luz esta a 2.74
-  EY,EZ=1.97,1.45; e0,e1,f0,f1=EY-.70,EY+.70,EZ-.50,EZ+.50
+  EY,EZ=1.97,1.45; (e0,e1,f0,f1),PN=((.27,2.67,.90,2.30),3) if os.environ['ESPEJO']=='grande' else ((EY-.70,EY+.70,EZ-.50,EZ+.50),1)   # grande: 3 panos de .80 x 1.40
   espM=bpy.data.materials.new('Espejo'); espM.use_nodes=True; _b=next(n for n in espM.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
   _b.inputs['Base Color'].default_value=(.9,.91,.9,1); _b.inputs['Metallic'].default_value=1; _b.inputs['Roughness'].default_value=.01
-  box('Espejo',(0,e0+.01,f0+.01),(.018,e1-.01,f1-.01),espM)
+  for k in range(PN): box('Espejo',(0,e0+.01+k*(e1-e0-.02)/PN+(.001 if k else 0),f0+.01),(.018,e0+.01+(k+1)*(e1-e0-.02)/PN-(.001 if k<PN-1 else 0),f1-.01),espM)
   for a,b in(((e0,f0),(e1,f0+.02)),((e0,f1-.02),(e1,f1)),((e0,f0),(e0+.02,f1)),((e1-.02,f0),(e1,f1))): box('Marco espejo',(0,a[0],a[1]),(.03,b[0],b[1]),black,.0015)
 else:
   P0,P1,Z0,Z1=1.62,2.68,1.20,1.92
