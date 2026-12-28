@@ -60,11 +60,13 @@ def wood(name,file,tint,scale,rough=.4,rot=(0,0,0)):
     mx.inputs[7].default_value=lin(tint); m.l(im.outputs[0],mx.inputs[6]); m.l(mx.outputs[2],m.b.inputs['Base Color']); m.bump(im.outputs[0],.15,.001); return m.m
 def paint(name,color,rough=.75,b=.12):
     m=M(name,color,rough); no=m.noise(180,3); m.bump(no.outputs[0],b,.0015); return m.m
-wall=paint('Pared gris calido','b5aba0'); ceil=paint('Cielorraso','e6e3da',.9); trim=paint('Blanco satinado','efece6',.45,.03)
+ESTILO=os.environ.get('ESTILO')   # actual = propuesta sin cambiar pintura ni sillon individual; verde / claro = otras pinturas
+if ESTILO: os.environ.setdefault('ESPEJO','grande')
+wall=paint('Pared gris calido','ddd3c3' if ESTILO in('verde','claro') else 'b5aba0'); acento=paint('Pared acento',{'verde':'555a4b','claro':'ddd3c3'}[ESTILO]) if ESTILO in('verde','claro') else wall; ceil=paint('Cielorraso','e6e3da',.9); trim=paint('Blanco satinado','efece6',.45,.03)
 white=M('Laca blanca','eeeeec',.22).m; plastic=M('Plastico blanco','ececea',.35).m; black=M('Negro','0d0d0e',.35).m
 gap=M('Sombra','151413',.8).m; metal=M('Aluminio blanco','e6e6e4',.35).m; iron=M('Hierro','1c1c1e',.5,Metallic=.3).m
 table=M('Tapa mesa','efe9de',.38); table.bump(table.noise(400,2).outputs[0],.04,.0005); table=table.m
-sofaM=fabric('Tela sofa','4b4646','caban_d.jpg',2.2,.5,.6); armM=fabric('Tela sillon','7f7f81','caban_d.jpg',2.2,.45,.5)
+sofaM=fabric('Tela sofa','b3a997' if ESTILO else '4b4646','caban_d.jpg',2.2,.5,.6); armM=fabric('Tela sillon','7f7f81','caban_d.jpg',2.2,.45,.5) if ESTILO not in('verde','claro') else M('Cuero suela','7a4527',.42,Coat_Weight=.15,Coat_Roughness=.3).m
 poufM=fabric('Tela puff','6d6864','caban_d.jpg',2.2,.45,.5); chairM=fabric('Tela sillas','a29c92','terlenka_d.jpg',3.5,.7,.6,.15)
 beech=wood('Madera sillas','cherry_veneer_d.jpg','ab7a4c',2.0,.38,(0,math.pi/2,0)); dark=wood('Madera oscura','teak_veneer_d.jpg','6b4a38',2.0,.4,(0,math.pi/2,0))
 screen=M('Pantalla','050506',.09).m
@@ -84,7 +86,7 @@ def curtain(name,color,trans,transp):
     m.l(m.b.outputs[0],a.inputs[1]); m.l(tl.outputs[0],a.inputs[2]); tp=m.n('ShaderNodeBsdfTransparent'); b=m.n('ShaderNodeMixShader')
     b.inputs[0].default_value=transp; m.l(a.outputs[0],b.inputs[1]); m.l(tp.outputs[0],b.inputs[2]); m.l(b.outputs[0],out.inputs[0])
     im=m.box('rough_linen_d.jpg',2.); bw=m.n('ShaderNodeRGBToBW'); m.l(im.outputs[0],bw.inputs[0]); m.bump(bw.outputs[0],.4,.001); return m.m
-sheer=curtain('Voile','f0eee8',.45,.62); drape=curtain('Cortina lino','b5aca0',.16,0.0)
+sheer=curtain('Voile','f0eee8',.45,.62); drape=curtain('Cortina lino','d8cfbf' if ESTILO else 'b5aca0',.16,0.0)
 gm=M('Vidrio'); out=next(n for n in gm.t.nodes if n.type=='OUTPUT_MATERIAL'); tp=gm.n('ShaderNodeBsdfTransparent'); gl=gm.n('ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value=.0
 fr=gm.n('ShaderNodeFresnel'); mx=gm.n('ShaderNodeMixShader'); gm.l(fr.outputs[0],mx.inputs[0]); gm.l(tp.outputs[0],mx.inputs[1]); gm.l(gl.outputs[0],mx.inputs[2]); gm.l(mx.outputs[0],out.inputs[0]); glass=gm.m
 
@@ -354,6 +356,40 @@ area('Relleno',(A/2,2.6,.02),(math.pi,0,0),2.6,5,float(os.environ.get('FILL',5))
 area('Luz de dia interior',((VL+VR)/2,LARGO-.08,1.05),(-math.pi/2,0,0),2.2,1.7,float(os.environ.get('DAY',45)),(.88,.95,1))
 area('Hall',(-.8,D0-.2,ALTO-.03),(0,0,0),.5,.5,2,(1,.9,.8))
 
+# ---------------- propuesta de estilo ----------------
+if ESTILO:
+    laton=M('Laton','b08a4a',.28,Metallic=1).m; nogal=wood('Nogal','teak_veneer_d.jpg','8a5c3e',1.5,.38); pantalla=M('Pantalla lino','f0e2c8',.9); pantalla.b.inputs['Emission Color'].default_value=lin('ffcf94'); pantalla.b.inputs['Emission Strength'].default_value=1.6; pantalla=pantalla.m
+    ceram=paint('Ceramica','2b2a28',.55,.3)
+    def torno(name,x,y,pr,mat,n=72):
+        v=[(x+q*math.cos(2*math.pi*k/n),y+q*math.sin(2*math.pi*k/n),z) for q,z in pr for k in range(n)]
+        return recalc(obj(name,v,[(g*n+k,g*n+(k+1)%n,(g+1)*n+(k+1)%n,(g+1)*n+k) for g in range(len(pr)-1) for k in range(n)],mat,True))
+    def punto(x,y,z,E,rad=.05):
+        l=bpy.data.lights.new('Luz calida','POINT'); l.energy=E; l.color=(1,.72,.45); l.shadow_soft_size=rad; o=bpy.data.objects.new('Luz calida',l); link(o); o.location=(x,y,z); o.visible_glossy=False
+    # colgante sobre la mesa
+    LX,LY,LZ=(X0+X1)/2,(Y0+Y1)/2,1.52; ar=[(.215*math.sin(t*math.pi/2/12),LZ+.20*math.cos(t*math.pi/2/12)) for t in range(1,13)]
+    torno('Colgante',LX,LY,[(.012,LZ+.23)]+ar,black); torno('Colgante interior',LX,LY,[(q*.985,z-.004) for q,z in ar],laton)
+    tube('Colgante cable',(LX,LY,LZ+.22),(LX,LY,ALTO),.003,.003,black); tube('Colgante base',(LX,LY,ALTO-.02),(LX,LY,ALTO),.055,.055,black)
+    torno('Colgante bombilla',LX,LY,[(.001,LZ+.055)]+[(.04*math.sin(math.pi*t/10),LZ+.095-.04*math.cos(math.pi*t/10)) for t in range(1,10)]+[(.001,LZ+.135)],emis('Bombilla','ffd9a6',9)); punto(LX,LY,LZ+.03,14)
+    # lampara de pie, del lado del comedor
+    FX,FY=2.86,S0-.24; tube('Pie base',(FX,FY,0),(FX,FY,.02),.13,.13,black); tube('Pie cano',(FX,FY,.02),(FX,FY,1.40),.009,.009,laton)
+    torno('Pie pantalla',FX,FY,[(.19,1.32),(.15,1.60)],pantalla); punto(FX,FY,1.45,9,.06)
+    # mesa ratona redonda
+    QX,QY=1.72,5.62; torno('Ratona tapa',QX,QY,[(.001,.335),(.33,.335),(.34,.345),(.34,.365),(.33,.375),(.001,.375)],nogal); torno('Ratona pie',QX,QY,[(.17,.012),(.17,.335)],nogal)
+    box('Libro',(QX-.14,QY-.17,.376),(QX+.10,QY+.13,.400),M('Libro','d9d2c4',.7).m,.002); box('Libro 2',(QX-.11,QY-.14,.400),(QX+.09,QY+.11,.420),M('Libro 2','7a3f22',.7).m,.002)
+    torno('Cuenco',QX+.17,QY+.17,[(.001,.376),(.04,.376),(.085,.425),(.080,.425),(.036,.384),(.001,.384)],ceram)
+    # jarron en la mesa
+    torno('Jarron',LX+.02,LY+.10,[(.001,.751),(.05,.751),(.085,.80),(.09,.85),(.06,.92),(.028,.955),(.032,.985),(.026,.985),(.022,.955)],ceram)
+    # almohadones
+    suela=fabric('Tela terracota','7d4630','caban_d.jpg',2.6,.4,.6); oliva=fabric('Tela oliva','4d5340','caban_d.jpg',2.6,.4,.6); crudo=fabric('Tela cruda','ddd2bf','caban_d.jpg',1.8,.5,.8)
+    for i,(y,m_,w_) in enumerate(((S1-.36,suela,.44),(S1-.66,crudo,.40),(S0+.40,crudo if ESTILO=='verde' else oliva,.46))):
+        pad('Almohadon',w_,w_,.14,m_,5,2.2,2.0,None,Matrix.Translation((SB-.50,y,.67-(.44-w_)/2))@Matrix.Rotation((.12,-.10,.10)[i],4,'Z')@Matrix.Rotation(-math.pi/2+.36,4,'Y'),.004,i+20)
+    # el cuadro pasa sobre el sofa
+    c_=(S0+S1)/2; q0,q1,h0,h1=c_-.58,c_+.58,1.30,2.09
+    for a,b in(((q0,h0),(q1,h0+.016)),((q0,h1-.016),(q1,h1)),((q0,h0),(q0+.016,h1)),((q1-.016,h0),(q1,h1))): box('Marco cuadro',(A-.032,a[0],a[1]),(A,b[0],b[1]),black,.0015)
+    obj('Lamina',[(A-.018,q1,h0),(A-.018,q0,h0),(A-.018,q0,h1),(A-.018,q1,h1)],[(0,1,2,3)],artM,uv=lambda c:((q1-c.y)/(q1-q0),(c.z-h0)/(h1-h0)))
+    for o in sc.objects:      # pared de molduras con el color de acento
+        if o.type=='MESH' and (o.name.startswith('Moldura') or o.name.startswith('Pared molduras')): o.data.materials.clear(); o.data.materials.append(acento)
+
 # ---------------- camaras ----------------
 def cam(name,loc,to,fpx,shift=(0,0),ref=1200):
     c=bpy.data.cameras.new(name); c.sensor_fit='HORIZONTAL'; c.sensor_width=36; c.lens=36*fpx/ref; c.clip_start=.02; c.shift_x,c.shift_y=shift
@@ -366,7 +402,7 @@ CAMS={'foto':(cam('foto',(1.52,.05,1.70),(1.52,7,1.70),718,(0,-27/1200)),(3,4)),
 W=int(sys.argv[2]) if len(sys.argv)>2 else 600; N=int(sys.argv[3]) if len(sys.argv)>3 else 48
 r=sc.render; r.engine='CYCLES'; cy=sc.cycles; cy.device='CPU'; cy.samples=N; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.015
 cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; cy.max_bounces=10; cy.diffuse_bounces=6; cy.transparent_max_bounces=16; cy.sample_clamp_indirect=6; cy.caustics_reflective=False; cy.caustics_refractive=False
-sc.view_settings.view_transform='AgX'; sc.view_settings.look=os.environ.get('LOOK','AgX - High Contrast'); sc.view_settings.exposure=float(os.environ.get('EXP',.95))
+sc.view_settings.view_transform='AgX'; sc.view_settings.look=os.environ.get('LOOK','AgX - High Contrast'); sc.view_settings.exposure=float(os.environ.get('EXP',.75 if ESTILO=='actual' else .5 if ESTILO else .95))
 def setcam(k): o,(a,b)=CAMS[k]; sc.camera=o; r.resolution_x=W; r.resolution_y=W*b//a; r.resolution_percentage=100
 if WEB: pass
 elif view=='blend':
