@@ -13,7 +13,7 @@ sc=bpy.context.scene; link=sc.collection.objects.link
 NUEVO=os.environ.get('DISENO','nuevo')=='nuevo'     # DISENO=actual reproduce la foto
 # diseño nuevo de molduras (m, desde la ventana): ver molduras/index.html
 CHAISE=os.environ.get('CHAISE','comedor'); CH_SALE=1.60   # lado de la chaise (comedor/ventana) y cuanto sale de la pared
-MOLD=dict(margen=.12,sep=.12,anchos=[.56,2.32,.56,2.32,.56],piso=.20,techo=.23,corte=1.04)
+MOLD=dict(margen=.12,sep=.12,anchos=[.56,2.32,.56,2.32,.56],piso=.20,techo=.23,corte=.98)
 # ---------------- materiales ----------------
 def img(n,data=False):
     i=bpy.data.images.load(os.path.join(TEX,n),check_existing=True)
@@ -275,8 +275,8 @@ if NUEVO:   # esquinero: 3 almohadones, el primero con chaise
     pad('Chaise asiento',SB-.205-XC,c1-c0-.008,.175,sofaM,16,18,2.6,None,T((XC+SB-.205)/2,(c0+c1)/2,.385),.003,1)
     a_,b_=tramo(.97,S1-S0-.215); pad('Sofa asiento',.70,b_-a_,.175,sofaM,14,16,2.6,None,T(SX+.335,(a_+b_)/2,.385),.003,2)
     for i,(p_,q_) in enumerate(((.215,.965),(.965,1.475),(1.475,1.985))):
-        a_,b_=tramo(p_,q_); Q=Matrix.Translation((SB-.275,(a_+b_)/2,.665))@Matrix.Rotation(-math.pi/2+.27,4,'Y')@Matrix.Rotation((.02,-.02,.01)[i],4,'X')
-        pad('Sofa almohadon',.50,b_-a_+.01,.25,sofaM,6,3.4,2.0,None,Q,.006,i+5)
+        a_,b_=tramo(p_,q_); Q=Matrix.Translation((SB-.275,(a_+b_)/2,.638))@Matrix.Rotation(-math.pi/2+.27,4,'Y')@Matrix.Rotation((.02,-.02,.01)[i],4,'X')
+        pad('Sofa almohadon',.45,b_-a_+.01,.25,sofaM,6,3.4,2.0,None,Q,.006,i+5)
     for y in(c0+.06,c1-.06): box('Sofa pata',(XC+.05,y-.035,0),(XC+.14,y+.035,.072),dark,.003)
 else:
     m=(S0+S1)/2
