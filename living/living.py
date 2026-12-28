@@ -182,7 +182,8 @@ def cornisa(c):   # c: 4 esquinas; perfil ingleteado
 cornisa([(0,0),(A,0),(A,LARGO-.07),(0,LARGO-.07)]); box('Cornisa relleno',(0,LARGO-.072,ALTO-.105),(A,LARGO,ALTO),wall)
 # molduras de pared derecha
 def cuadro_mold(y0,y1,z0,z1):
-    pr=[(0,0),(0,.010),(.005,.016),(.012,.017),(.016,.011),(.022,.011),(.026,.006),(.026,0)]; n=len(pr); v=[];f=[]
+    c=lambda a,b,h0,h1,f,n=8:[(a+(b-a)*k/n,h0+(h1-h0)*k/n+f*math.sin(math.pi*k/n)) for k in range(n+1)]   # tramo curvo
+    pr=[(0,0)]+c(0,.0085,.0070,.0082,.0024)+c(.0088,.0228,.0064,.0068,-.0012)+c(.0231,.030,.0052,.0022,.0012)+[(.030,0)]; n=len(pr); v=[];f=[]   # perfil de pino elegido: 30 x 10 mm
     for sy,sz,y,z in((1,1,y0,z0),(-1,1,y1,z0),(-1,-1,y1,z1),(1,-1,y0,z1)): v+=[(A-h,y+sy*d,z+sz*d) for d,h in pr]
     for i in range(4):
         for j in range(n-1): a,b=i*n+j,((i+1)%4)*n+j; f.append((a,b,b+1,a+1))
@@ -398,6 +399,8 @@ CAMS={'foto':(cam('foto',(1.52,.05,1.70),(1.52,7,1.70),718,(0,-27/1200)),(3,4)),
  'estar':(cam('estar',(.35,2.95,1.45),(2.0,6.0,.72),900,ref=1600),(3,2)),
  'desde_ventana':(cam('desde_ventana',(2.55,6.80,1.50),(1.05,1.6,.95),850,ref=1600),(3,2)),
  'molduras':(cam('molduras',(.22,1.05,1.50),(3.0,4.75,1.10),800,ref=1600),(3,2)),
+ 'detalle':(cam('detalle',(2.42,2.50,1.24),(3.10,3.50,1.03),900,ref=1600),(3,2)),
+ 'zoom':(cam('zoom',(2.86,2.93,1.17),(3.14,3.06,1.055),1500,ref=1600),(1,1)),
  'comedor':(cam('comedor',(2.85,.35,1.45),(.75,3.1,.80),950,ref=1600),(3,2))}
 W=int(sys.argv[2]) if len(sys.argv)>2 else 600; N=int(sys.argv[3]) if len(sys.argv)>3 else 48
 r=sc.render; r.engine='CYCLES'; cy=sc.cycles; cy.device='CPU'; cy.samples=N; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.015
