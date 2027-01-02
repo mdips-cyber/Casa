@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es-AR"><head><meta charset="utf-8">
 <title>Unánimo</title>
-<meta name="claude:search" content="Generador de palabras para jugar al Unánimo. Se aprieta un pulsador rojo gigante y sale una sola palabra al azar, sin repetir; incluye reloj de un minuto y medio y las reglas. Fondo amarillo y tarjeta blanca.">
+<meta name="claude:search" content="Generador de palabras para jugar al Unánimo. Se aprieta un pulsador rojo gigante y sale una sola palabra al azar, sin repetir; incluye reloj de dos minutos y las reglas. Fondo amarillo y tarjeta blanca.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Rubik:wght@400;600&display=swap">
 <style>
@@ -32,7 +32,7 @@ ol{margin:4px 0;padding-left:24px}
 <h1>Unánimo</h1>
 <div id="card" aria-live="polite"><p id="cat">Apretá el botón</p></div>
 <button id="tirar"><svg viewBox="0 0 200 150" aria-hidden="true"><ellipse cx="100" cy="106" rx="92" ry="38" fill="#12304a"/><ellipse cx="100" cy="96" rx="92" ry="38" fill="#2f5878"/><g id="dome"><path d="M34 88C34 32 62 14 100 14S166 32 166 88C166 120 34 120 34 88Z" fill="#e5352b"/><path d="M122 17C152 26 166 48 166 88C166 106 130 113 96 112C142 104 150 54 122 17Z" fill="#b9211c"/><path d="M52 66Q56 36 82 28" fill="none" stroke="#ff9a8c" stroke-width="9" stroke-linecap="round"/></g></svg><b>¡Tirá una!</b></button>
-<button id="reloj"><span id="bar"></span><span id="rt">Arrancar reloj: 1:30</span></button>
+<button id="reloj"><span id="bar"></span><span id="rt">Arrancar reloj: 2:00</span></button>
 <details><summary>¿Cómo se juega?</summary><ol>
 <li>Sale una palabra y cada uno anota las 8 palabras que le hagan pensar, sin mostrar.</li>
 <li>Se leen en voz alta. Por cada palabra sumás tantos puntos como personas la pusieron. Si la pusiste solo vos, cero.</li>
@@ -50,18 +50,18 @@ $('tirar').onclick=()=>{
   try{localStorage.setItem(K,JSON.stringify(used))}catch{}
   $('cat').textContent=c;$('cat').style.fontSize=`min(68px,calc((100vw - 76px)/${Math.max(c.length,7)*.9}))`;
   $('card').classList.remove('pop');void $('card').offsetWidth;$('card').classList.add('pop');
-  reset('Arrancar reloj: 1:30');
+  reset('Arrancar reloj: 2:00');
 };
 const beep=()=>{try{[0,.25,.5].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=660+d*600;g.gain.value=.2;o.connect(g).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.18)})}catch{}};
 const tick=()=>{
   const s=Math.max(0,Math.ceil((end-Date.now())/1000));
   if(!s){reset('¡Tiempo! Lápices arriba');beep();return}
-  $('bar').style.transform=`scaleX(${s/90})`;
+  $('bar').style.transform=`scaleX(${s/120})`;
   $('rt').textContent=`${s/60|0}:${String(s%60).padStart(2,'0')} (tocá para frenar)`;
 };
 $('reloj').onclick=()=>{
-  if(id)return reset('Arrancar reloj: 1:30');
+  if(id)return reset('Arrancar reloj: 2:00');
   try{ac??=new AudioContext();ac.resume()}catch{}
-  end=Date.now()+90000;id=setInterval(tick,250);tick();
+  end=Date.now()+120000;id=setInterval(tick,250);tick();
 };
 }</script></body></html>
