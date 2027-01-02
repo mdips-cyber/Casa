@@ -48,7 +48,7 @@ $('tirar').onclick=()=>{
   if(!left.length){left=C.filter(c=>c!==used.at(-1));used=[]}
   const c=left[Math.random()*left.length|0];used.push(c);
   try{localStorage.setItem(K,JSON.stringify(used))}catch{}
-  $('cat').textContent=c;$('cat').style.fontSize=`min(68px,calc((100vw - 76px)/${Math.max(c.length,7)*.82}))`;
+  $('cat').textContent=c;$('cat').style.fontSize=`min(68px,calc((100vw - 76px)/${Math.max(c.length,7)*.9}))`;
   $('card').classList.remove('pop');void $('card').offsetWidth;$('card').classList.add('pop');
   reset('Arrancar reloj: 1:30');
 };
