@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es-AR"><head><meta charset="utf-8">
+<title>Unánimo en familia</title>
+<meta name="claude:search" content="Generador de categorías para jugar al Unánimo en familia, con onda argentina. Se aprieta un sol gigante y sale una categoría al azar sin repetir; incluye reloj de un minuto y medio y las reglas. Fondo celeste, tarjeta blanca y sol amarillo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Rubik:wght@400;600&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#74c3ee;color:#12304a;color-scheme:light;font:17px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+main{min-height:100%;max-width:720px;margin:auto;padding:20px 16px 28px;display:flex;flex-direction:column;align-items:center;gap:16px}
+h1{font:400 24px/1.05 Chango,Rubik,sans-serif;margin:0}
+#card{width:100%;min-height:176px;background:#fff;border-radius:24px;padding:24px 18px;display:grid;place-items:center;text-align:center;box-shadow:0 8px 0 #3c93c4}
+#cat{font:400 clamp(28px,8vw,50px)/1.1 Chango,Rubik,sans-serif;margin:0;text-wrap:balance}
+button{font:600 17px Rubik,sans-serif;color:inherit;border:0;cursor:pointer;min-height:48px}
+:focus-visible{outline:4px solid #12304a;outline-offset:3px}
+#sol{background:none;padding:0;border-radius:40px;display:grid;justify-items:center;-webkit-tap-highlight-color:transparent}
+#sol svg{width:min(78vw,40vh,380px);min-width:210px;display:block}
+#sol b{font:400 26px/1 Chango,Rubik,sans-serif;background:#12304a;color:#ffd23f;border-radius:99px;padding:15px 30px;margin-top:-14px;position:relative}
+#sol:active b{transform:translateY(3px)}
+#rays{transition:transform .7s cubic-bezier(.2,1.4,.4,1)}
+#card.pop{animation:pop .4s}
+@keyframes pop{0%{transform:scale(.85) rotate(-3deg)}60%{transform:scale(1.03) rotate(1deg)}}
+#reloj{width:100%;max-width:420px;background:#fff;border-radius:99px;padding:0 24px;position:relative;overflow:hidden}
+#bar{position:absolute;inset:0;background:#ffd23f;transform-origin:left;transform:scaleX(0)}
+#rt{position:relative;font-variant-numeric:tabular-nums}
+details{width:100%;max-width:560px}
+summary{cursor:pointer;font-weight:600;text-align:center;padding:10px}
+ol{margin:4px 0;padding-left:24px}
+@media(prefers-reduced-motion:reduce){#rays{transition:none}#card.pop{animation:none}}
+</style></head><body><main>
+<h1>Unánimo en familia</h1>
+<div id="card" aria-live="polite"><p id="cat">Apretá el sol y arrancamos</p></div>
+<button id="sol"><svg viewBox="-100 -100 200 200" aria-hidden="true"><g id="rays"></g>
+<circle r="52" fill="#ffd23f" stroke="#d98a00" stroke-width="3"/><path d="M-37 37A52 52 0 0 0 37-37A60 60 0 0 1-37 37" fill="#f9b81f"/>
+<g fill="none" stroke="#8a4b00" stroke-width="3.5" stroke-linecap="round"><path d="M-30-17q10-9 20-1M10-18q10-8 20 1M0-8q-7 15 1 16M-20 17q20 20 40 0"/></g>
+<g fill="#8a4b00"><circle cx="-19" cy="-6" r="4.5"/><circle cx="19" cy="-6" r="4.5"/></g><g fill="#f58a5b"><circle cx="-31" cy="9" r="7"/><circle cx="31" cy="9" r="7"/></g></svg><b>¡Tirá una!</b></button>
+<button id="reloj"><span id="bar"></span><span id="rt">Arrancar reloj: 1:30</span></button>
+<details><summary>¿Cómo se juega?</summary><ol>
+<li>Sale una categoría y cada uno anota 8 palabras relacionadas, sin mostrar.</li>
+<li>Se leen en voz alta. Por cada palabra sumás tantos puntos como personas la pusieron. Si la pusiste solo vos, cero.</li>
+<li>La gracia es pensar como los demás, no ser original. Después de varias rondas, el que menos suma lava los platos.</li></ol></details>
+</main><script>{
+const C=`Asado del domingo|Cosas que dice la abuela|Mate|Mar del Plata|Mundial de fútbol|Kiosco|Excusas para no lavar los platos|Cumpleaños infantil|Gustos de helado|Cosas que lleva una empanada|Viaje en auto por la ruta|Bariloche|Navidad en familia|Cosas que hay en la cartera de mamá|Messi|Maradona|Cosas que se pierden en casa|Casamiento|Colectivo lleno|Un corte de luz|Insultos livianitos|La escuela|Acto escolar|Carnaval|Pileta|Día de lluvia|Apodos argentinos|Nombres de perro|Música para bailar|Cuarteto|Tango|Superhéroes|Películas de Disney|Programas de tele argentinos|Famosos argentinos|Facturas|Cosas para untar en el pan|Gustos de pizza|Cosas que van con dulce de leche|Merienda|Picada|Supermercado|Chino del barrio|Vacaciones en la costa|Camping|Mendoza|Cataratas del Iguazú|La Patagonia|Buenos Aires|El campo|Gaucho|Animales de la granja|Animales que dan miedo|Zoológico|El baño|La cocina|La heladera|Un velorio|El dentista|El hospital|Cosas que hacen ruido|Cosas que huelen feo|Cosas redondas|Cosas amarillas|Cosas celestes|Cosas pegajosas|Cosas que dan vergüenza|Cosas que dan fiaca|La siesta|Lunes a la mañana|Viernes a la noche|Previa|Verano|Invierno|Primavera|Noche de terror|Brujas|Piratas|El espacio|Dinosaurios|El circo|Un robo de película|La selva|La playa|El fondo del mar|Juegos de la infancia|Juegos de mesa|Truco|Cosas de los 90|El celular|Grupo de WhatsApp familiar|Redes sociales|Cosas que dice un papá|Cosas que dice una mamá|Frases de técnico de fútbol|La cancha|River|Boca|La Selección|Deportes|El gimnasio|La dieta|Peluquería|Ropa de invierno|Cosas que se prestan y no vuelven|Cosas que siempre se rompen|Mudanza|Aeropuerto|Hotel|Taxista|Vecino molesto|La suegra|El cuñado|Primera cita|Enamorados|San Valentín|Cosas que se hacen a escondidas|Mentiras piadosas|Ser millonario|Supersticiones|Domingo a la tarde|Año Nuevo|Día de Reyes|Papá Noel|Huevos de Pascua|Locro y 25 de Mayo|San Martín|Ferretería|Farmacia|Remedios caseros|Verduras|Frutas|Postres|Golosinas|Gaseosas y bebidas|Cosas que se comen con la mano|Milanesa|Fideos con tuco|Cosas que se tiran a la parrilla`.split('|');
+const $=i=>document.getElementById(i),K='unanimo-usadas';
+let used=[];try{used=JSON.parse(localStorage.getItem(K))||[]}catch{}
+let id=0,end=0,ac;
+$('rays').innerHTML=Array.from({length:32},(_,i)=>`<path transform="rotate(${i*11.25})" d="${i%2?'M-4-50Q-11-62-2-71T-1-90Q9-79 4-69T4-50Z':'M-5-50L0-98L5-50Z'}" fill="${i%2?'#f5a623':'#ffd23f'}" stroke="#d98a00"/>`).join('');
+const reset=t=>{clearInterval(id);id=0;$('bar').style.transform='scaleX(0)';$('rt').textContent=t};
+let turn=0;
+$('sol').onclick=()=>{
+  let left=C.filter(c=>!used.includes(c));
+  if(!left.length){left=C.filter(c=>c!==used.at(-1));used=[]}
+  const c=left[Math.random()*left.length|0];used.push(c);
+  try{localStorage.setItem(K,JSON.stringify(used))}catch{}
+  $('cat').textContent=c;
+  $('rays').style.transform=`rotate(${turn+=90}deg)`;
+  $('card').classList.remove('pop');void $('card').offsetWidth;$('card').classList.add('pop');
+  reset('Arrancar reloj: 1:30');
+};
+const beep=()=>{try{[0,.25,.5].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=660+d*600;g.gain.value=.2;o.connect(g).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.18)})}catch{}};
+const tick=()=>{
+  const s=Math.max(0,Math.ceil((end-Date.now())/1000));
+  if(!s){reset('¡Tiempo! Lápices arriba');beep();return}
+  $('bar').style.transform=`scaleX(${s/90})`;
+  $('rt').textContent=`${s/60|0}:${String(s%60).padStart(2,'0')} (tocá para frenar)`;
+};
+$('reloj').onclick=()=>{
+  if(id)return reset('Arrancar reloj: 1:30');
+  try{ac??=new AudioContext();ac.resume()}catch{}
+  end=Date.now()+90000;id=setInterval(tick,250);tick();
+};
+}</script></body></html>
